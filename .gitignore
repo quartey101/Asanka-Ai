@@ -1,0 +1,31 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+
+# Logs (they contain transcripts and call IDs)
+logs/
+*.log
+
+# Audio: real calls and private recordings are never committed.
+# Test clips go in backend/tests/fixtures/audio, only with the speaker's consent to be public.
+recordings/
+*.wav
+*.mp3
+!backend/tests/fixtures/audio/*.wav
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
