@@ -7,7 +7,7 @@ Verified means direct evidence for that specific claim. Built means implementati
 | R1 | voice ordering | built | voice/dialog | audio workflow |
 | R2 | phone orders | built | voice | real call |
 | R3 | six languages | built | speech | native review × 6 |
-| R4 | Clover submission | not started | clover | sandbox receipt and kitchen |
+| R4 | Clover submission | built | clover | sandbox receipt and kitchen |
 | R5 | Twilio | built | webhook | signed call |
 | R6 | SpeechRecognition | built | speech | Google Cloud audio |
 | R7 | Google Translate | built | translate | live round trip |
@@ -35,3 +35,6 @@ Provider contracts, language cues and audio benchmark passed with mocks. Native 
 
 ## Phase 4
 Audio-to-order replay, eight isolated callers, edits and synthetic evaluation passed. No real holdout measurements.
+
+## Phase 5
+Sandbox adapter, allowlisted menu sync, worker, limited retries and lost-response review passed fixture tests. Merchant receipt and kitchen delivery pending.

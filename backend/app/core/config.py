@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     twilio_account_sid: str | None = None
     twilio_auth_token: SecretStr | None = None
     khaya_api_key: SecretStr | None = None
+    clover_mode: str = "mock"
+    clover_order_type: str = ""
     clover_api_key: SecretStr | None = None
     clover_merchant_id: str | None = None
 

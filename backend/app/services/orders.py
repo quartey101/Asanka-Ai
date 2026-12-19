@@ -5,6 +5,7 @@ from pathlib import Path
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.models.order import Call, Item, Line, Modifier, Order
 from app.schemas.order import Dish, Menu, Option, Pick
@@ -78,7 +79,7 @@ def confirm(db: Session, call: Call, cart: list[Pick], review: dict) -> Order:
     if call.state != "confirmation" or current != review:
         raise ValueError("review required")
     lines = current.pop("lines")
-    order = Order(sid=call.sid, **current)
+    order = Order(sid=call.sid, destination=get_settings().clover_mode, **current)
     db.add(order)
     db.flush()
     db.add_all(Line(order_id=order.id, **line) for line in lines)

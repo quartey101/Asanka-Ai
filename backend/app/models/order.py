@@ -76,6 +76,7 @@ class Order(Base):
     preparation: M[str] = col(default="pending")
     payment: M[str] = col(default="unpaid")
     status: M[str] = col(default="queued", index=True)
+    destination: M[str] = col(server_default="mock")
     pos_id: M[str | None] = col(unique=True)
     attempts: M[int] = col(default=0)
     due: M[datetime] = col(DateTime(timezone=True), default=now)
