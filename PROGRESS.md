@@ -5,10 +5,10 @@ Verified means direct evidence for that specific claim. Built means implementati
 | ID | Requirement | Status | Module | Evidence or required check |
 |---|---|---|---|---|
 | R1 | voice ordering | not started | voice/dialog | audio workflow |
-| R2 | phone orders | not started | voice | real call |
+| R2 | phone orders | built | voice | real call |
 | R3 | six languages | not started | speech | native review × 6 |
 | R4 | Clover submission | not started | clover | sandbox receipt and kitchen |
-| R5 | Twilio | not started | webhook | signed call |
+| R5 | Twilio | built | webhook | signed call |
 | R6 | SpeechRecognition | not started | speech | Google Cloud audio |
 | R7 | Google Translate | not started | translate | live round trip |
 | R8 | 92% intent | not started | evaluation | frozen real report |
@@ -26,3 +26,6 @@ Added Compose API, probes, redacted request logs and CI. Local tests passed. Hos
 
 ## Phase 1
 Migrated up, down and up on PostgreSQL. Added JSON menu, quote validation and unpaid snapshots. Real menu and taxes pending.
+
+## Phase 2
+Signed POSTs, one-use stream binding and audio segmentation passed local replay and hangup tests. Twilio number and live signature check pending.

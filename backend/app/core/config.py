@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     )
 
     # --- Optional for now: become required before deployment (Phase 6) ----
+    public_url: str = "https://localhost"
+    staff_number: str = ""
+    speech_mode: str = "mock"
     twilio_account_sid: str | None = None
     twilio_auth_token: SecretStr | None = None
     khaya_api_key: SecretStr | None = None
