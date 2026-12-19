@@ -20,3 +20,4 @@ Highest risks in order: wrong or duplicate ticket (confirmation and quarantine),
 - Phase 0. Added Compose API, probes, redacted request logs and CI. Local tests passed. Hosted CI pending.
 - Phase 1. Migrated up, down and up on PostgreSQL. Added JSON menu, quote validation and unpaid snapshots. Real menu and taxes pending.
 - Phase 2. Signed POSTs, one-use stream binding and audio segmentation passed local replay and hangup tests. Twilio number and live signature check pending.
+- Phase 3. Provider contracts, language cues and audio benchmark passed with mocks. Native speech, cost and translation quality unverified.

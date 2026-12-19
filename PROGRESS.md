@@ -6,11 +6,11 @@ Verified means direct evidence for that specific claim. Built means implementati
 |---|---|---|---|---|
 | R1 | voice ordering | not started | voice/dialog | audio workflow |
 | R2 | phone orders | built | voice | real call |
-| R3 | six languages | not started | speech | native review × 6 |
+| R3 | six languages | built | speech | native review × 6 |
 | R4 | Clover submission | not started | clover | sandbox receipt and kitchen |
 | R5 | Twilio | built | webhook | signed call |
-| R6 | SpeechRecognition | not started | speech | Google Cloud audio |
-| R7 | Google Translate | not started | translate | live round trip |
+| R6 | SpeechRecognition | built | speech | Google Cloud audio |
+| R7 | Google Translate | built | translate | live round trip |
 | R8 | 92% intent | not started | evaluation | frozen real report |
 | R9 | 500+ interactions | not started | labeling | unique held-out count |
 | R10 | FastAPI | verified | app.main | original test_health.py |
@@ -29,3 +29,6 @@ Migrated up, down and up on PostgreSQL. Added JSON menu, quote validation and un
 
 ## Phase 2
 Signed POSTs, one-use stream binding and audio segmentation passed local replay and hangup tests. Twilio number and live signature check pending.
+
+## Phase 3
+Provider contracts, language cues and audio benchmark passed with mocks. Native speech, cost and translation quality unverified.
