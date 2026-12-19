@@ -17,3 +17,18 @@ def test_synthetic(menu):
         evaluate(rows + rows, menu, "synthetic", True)
     with pytest.raises(ValueError):
         evaluate(rows, menu, "real", True)
+
+
+def test_outcomes():
+    from tools.outcomes import Outcome, score
+
+    row = Outcome.model_validate_json(
+        '{"id":"a","language":"en","origin":"synthetic","expected":[{"item_id":"C","quantity":1}],"actual":[{"item_id":"C","quantity":2}],"should_confirm":true,"confirmed":true,"receipts":2,"had_failure":true,"kitchen_ms":10}'
+    )
+    result = score([row])["results"]["overall"]
+    assert (
+        result["incorrect"] == 1
+        and result["duplicates"] == 1
+        and result["kitchen_mean_ms"] == 10
+    )
+    assert score([row])["results"]["gaa"]["success"] is None
