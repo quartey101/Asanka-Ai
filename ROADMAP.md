@@ -1,0 +1,19 @@
+# Eight weeks at 15–20 hours/week
+
+Follow phases in order. Each row builds on the previous one. Local progress is recorded below. External acceptance remains separate.
+
+|Week / phase|Scope|Exit test and risk control|
+|---|---|---|
+|1 / 0|audit, architecture, API, CI|healthy and failed DB, clean container start|
+|2 / 1–2|migrations, catalog, call transport|rollback, pricing, signed isolated sessions, live test number|
+|3 / 3|speech and translation|audio replay and native evaluation by locale|
+|4 / 4|matching and dialog|gold conversations, corrections and ambiguity, holdout report|
+|5 / 5|Clover sandbox|one unpaid receipt after retries, staff review on timeout|
+|6 / 5–6|kitchen and observability|operator checks actual display and aggregates|
+|7 / 7|reliability|stress and outage evidence with frozen environment|
+|8 / 7–8|AWS, documentation|TLS smoke, recovery drill, honest demo and audit|
+
+Highest risks in order: wrong or duplicate ticket (confirmation and quarantine), invisible unpaid orders (merchant drill), misunderstanding speech (fallback and native testing), privacy (no recording by default), latency and cost (instrument first). No production cutover before all gates pass.
+
+## Local milestones
+- Audited main and defined metrics.

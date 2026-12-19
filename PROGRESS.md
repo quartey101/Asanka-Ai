@@ -1,0 +1,22 @@
+# Requirements and phase log
+
+Verified means direct evidence for that specific claim. Built means implementation exists with acceptance work outstanding. See ROADMAP.md for dependencies and live gates.
+
+| ID | Requirement | Status | Module | Evidence or required check |
+|---|---|---|---|---|
+| R1 | voice ordering | not started | voice/dialog | audio workflow |
+| R2 | phone orders | not started | voice | real call |
+| R3 | six languages | not started | speech | native review × 6 |
+| R4 | Clover submission | not started | clover | sandbox receipt and kitchen |
+| R5 | Twilio | not started | webhook | signed call |
+| R6 | SpeechRecognition | not started | speech | Google Cloud audio |
+| R7 | Google Translate | not started | translate | live round trip |
+| R8 | 92% intent | not started | evaluation | frozen real report |
+| R9 | 500+ interactions | not started | labeling | unique held-out count |
+| R10 | FastAPI | verified | app.main | original test_health.py |
+| R11 | PostgreSQL persistence | not started | models | migration and rollback |
+| R12 | 100+ sessions | not started | Locust | measured overlap |
+| R13 | p95 under 300 ms | not started | Locust | latency report |
+
+## Audit
+Original health tests passed. Keep pool and config. No original integrations to certify.

@@ -1,0 +1,1 @@
+Keep code under backend/app. Run tests on a dedicated Postgres database. Pair changes with regression tests and update PROGRESS.md. Never commit credentials, real transcripts or audio. Keep payment manual. Never send test traffic to a live restaurant. Separate simulated evidence from operational measurements.
