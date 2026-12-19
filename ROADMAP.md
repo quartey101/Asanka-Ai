@@ -18,3 +18,4 @@ Highest risks in order: wrong or duplicate ticket (confirmation and quarantine),
 ## Local milestones
 - Audited main and defined metrics.
 - Phase 0. Added Compose API, probes, redacted request logs and CI. Local tests passed. Hosted CI pending.
+- Phase 1. Migrated up, down and up on PostgreSQL. Added JSON menu, quote validation and unpaid snapshots. Real menu and taxes pending.

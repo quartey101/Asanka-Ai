@@ -14,7 +14,7 @@ Verified means direct evidence for that specific claim. Built means implementati
 | R8 | 92% intent | not started | evaluation | frozen real report |
 | R9 | 500+ interactions | not started | labeling | unique held-out count |
 | R10 | FastAPI | verified | app.main | original test_health.py |
-| R11 | PostgreSQL persistence | not started | models | migration and rollback |
+| R11 | PostgreSQL persistence | verified | models | migration and rollback |
 | R12 | 100+ sessions | not started | Locust | measured overlap |
 | R13 | p95 under 300 ms | not started | Locust | latency report |
 
@@ -23,3 +23,6 @@ Original health tests passed. Keep pool and config. No original integrations to 
 
 ## Phase 0
 Added Compose API, probes, redacted request logs and CI. Local tests passed. Hosted CI pending.
+
+## Phase 1
+Migrated up, down and up on PostgreSQL. Added JSON menu, quote validation and unpaid snapshots. Real menu and taxes pending.
