@@ -44,3 +44,8 @@ Added authenticated aggregate call and POS metrics and HTML dashboard. Tested ac
 
 ## Phase 7
 Hardened containers, tested local Compose, linted CloudFormation and saved both load runs. Reproduction, soak and AWS deployment pending.
+
+The R8 and R9 built status covers the measurement tools only. No real accuracy or sample-count claim is verified. R12 and R13 refer strictly to the local API harness. See docs/REQUIREMENTS_AUDIT.md for per-claim evidence and pending checks.
+
+## Phase 8
+Documented setup, demonstration, verification gates and final audit. Local suite passed. Live acceptance remains open.

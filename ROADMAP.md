@@ -25,3 +25,4 @@ Highest risks in order: wrong or duplicate ticket (confirmation and quarantine),
 - Phase 5. Sandbox adapter, allowlisted menu sync, worker, limited retries and lost-response review passed fixture tests. Merchant receipt and kitchen delivery pending.
 - Phase 6. Added authenticated aggregate call and POS metrics and HTML dashboard. Tested access control and data minimization.
 - Phase 7. Hardened containers, tested local Compose, linted CloudFormation and saved both load runs. Reproduction, soak and AWS deployment pending.
+- Phase 8. Documented setup, demonstration, verification gates and final audit. Local suite passed. Live acceptance remains open.
