@@ -131,3 +131,36 @@ def test_audio_order(phone, monkeypatch):
         assert db.query(Order).one().total == 420
         assert db.query(Line).one().quantity == 2
     assert "Hangup" in signed(phone, "finish").text
+
+
+def test_bad_upgrade_and_rebind(phone):
+    from starlette.websockets import WebSocketDisconnect
+
+    from app.api.routes.twilio import bind
+
+    with (
+        pytest.raises(WebSocketDisconnect),
+        phone[0].websocket_connect("/twilio/media/invalid"),
+    ):
+        pytest.fail("unsigned socket")
+    signed(phone)
+    with SessionLocal() as db:
+        nonce = db.get(Call, "CA1").data["nonce"]
+    assert not bind("CA1", "m", "wrong")
+    assert bind("CA1", "m", nonce)
+    assert not bind("CA1", "other", nonce)
+
+
+def test_low_confidence(phone, monkeypatch):
+    import asyncio
+
+    from app.services.conversation import handle
+    from app.services.speech import Mock
+
+    signed(phone)
+    monkeypatch.setattr(Mock, "hear", lambda *args: ("yes", 0.1))
+    asyncio.run(handle("CA1", "1", b"", "1"))
+    asyncio.run(handle("CA1", "2", b"00", ""))
+    with SessionLocal() as db:
+        call = db.get(Call, "CA1")
+        assert call.state == "correction" and not call.data["cart"]

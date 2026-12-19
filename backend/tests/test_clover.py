@@ -85,3 +85,23 @@ def test_sandbox_contract(menu):
     )
     assert pos.sync(menu).index()["C"].cents == 250
     assert pos.create("one", [Line(item_id="C", quantity=2, options=[])]) == "test"
+
+
+def test_retry_succeeds(seeded):
+    key = confirmed()
+    pos = MockPOS()
+    pos.create = Mock(side_effect=[httpx.ConnectTimeout("before"), "mock-" + key])
+    assert dispatch(pos)
+    with SessionLocal.begin() as db:
+        db.get(Order, key).due = now() - timedelta(seconds=1)
+    assert dispatch(pos)
+    assert [call.args[0] for call in pos.create.call_args_list] == [key, key]
+    with SessionLocal() as db:
+        assert db.get(Order, key).status == "accepted"
+
+
+def test_wrong_destination(seeded):
+    confirmed()
+    pos = MockPOS()
+    pos.mode = "sandbox"
+    assert not dispatch(pos)

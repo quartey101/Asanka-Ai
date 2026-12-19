@@ -61,3 +61,22 @@ def test_benchmark(tmp_path):
     (tmp_path / "en/a.wav").write_bytes(wav(b"00"))
     (tmp_path / "en/a.txt").write_text("hello")
     assert run(tmp_path)["en"]["wer"] == 1
+
+
+def test_google_translation_and_tts(monkeypatch):
+    import app.services.speech as speech
+    import app.services.translate as translation
+
+    session = Stub()
+    session.__enter__ = lambda s: s
+    session.__exit__ = lambda *a: None
+    session.post.return_value.json.return_value = {
+        "data": {"translations": [{"translatedText": "yes"}]}
+    }
+    monkeypatch.setattr(translation.google.auth, "default", lambda **k: (None, None))
+    monkeypatch.setattr(translation, "AuthorizedSession", lambda creds: session)
+    assert GoogleTranslate().translate("oui", "fr", "en") == "yes"
+    client = Stub()
+    client.synthesize_speech.return_value.audio_content = wav(b"00")
+    monkeypatch.setattr(speech.tts, "TextToSpeechClient", lambda: client)
+    assert len(GoogleSpeech().speak("yes", "en")) == 1

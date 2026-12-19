@@ -35,3 +35,11 @@ def test_stale_menu(seeded):
     with SessionLocal.begin() as db:
         db.get(Item, "C").cents += 50
     assert advance("a", "3", "yes").state == "handoff"
+
+
+def test_demo(seeded, capsys):
+    from app.demo import demo
+
+    demo()
+    output = capsys.readouterr().out
+    assert "Simulated receipt mock-" in output and "unpaid" in output
