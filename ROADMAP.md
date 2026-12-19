@@ -23,3 +23,4 @@ Highest risks in order: wrong or duplicate ticket (confirmation and quarantine),
 - Phase 3. Provider contracts, language cues and audio benchmark passed with mocks. Native speech, cost and translation quality unverified.
 - Phase 4. Audio-to-order replay, eight isolated callers, edits and synthetic evaluation passed. No real holdout measurements.
 - Phase 5. Sandbox adapter, allowlisted menu sync, worker, limited retries and lost-response review passed fixture tests. Merchant receipt and kitchen delivery pending.
+- Phase 6. Added authenticated aggregate call and POS metrics and HTML dashboard. Tested access control and data minimization.

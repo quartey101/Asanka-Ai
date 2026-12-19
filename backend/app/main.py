@@ -7,7 +7,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from app.api.routes import health, twilio
+from app.api.routes import health, metrics, twilio
 from app.core.config import get_settings
 from app.services.conversation import handle
 
@@ -21,6 +21,7 @@ app = FastAPI(
     redoc_url=None,
 )
 app.include_router(health.router)
+app.include_router(metrics.router)
 app.include_router(twilio.router)
 
 

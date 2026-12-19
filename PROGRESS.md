@@ -38,3 +38,6 @@ Audio-to-order replay, eight isolated callers, edits and synthetic evaluation pa
 
 ## Phase 5
 Sandbox adapter, allowlisted menu sync, worker, limited retries and lost-response review passed fixture tests. Merchant receipt and kitchen delivery pending.
+
+## Phase 6
+Added authenticated aggregate call and POS metrics and HTML dashboard. Tested access control and data minimization.

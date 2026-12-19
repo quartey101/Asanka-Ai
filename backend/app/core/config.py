@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     )
 
     # --- Optional for now: become required before deployment (Phase 6) ----
+    metrics_token: SecretStr | None = None
     public_url: str = "https://localhost"
     staff_number: str = ""
     speech_mode: str = "mock"
