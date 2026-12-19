@@ -70,7 +70,7 @@ def webhook(path: str, sid: str, status: str) -> str:
         elif path == "voice" and call.state not in terminal and not call.stream:
             base = settings.public_url.rstrip("/")
             voice.say(
-                "Welcome to Asanka Delight. For English press 1, Twi 2, Ga 3, Ewe 4, French 5, Spanish 6. Press zero for staff."
+                "Welcome to Asanka Delight. After this message, choose a language. For English press 1, Twi 2, Ga 3, Ewe 4, French 5, Spanish 6. Press zero for staff."
             )
             voice.connect().stream(
                 url=base.replace("https://", "wss://")

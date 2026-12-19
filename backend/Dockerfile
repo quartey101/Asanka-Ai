@@ -5,7 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
+COPY menu.example.json .
 COPY migrations migrations
 COPY alembic.ini .
 USER 10001
-CMD ["uvicorn","app.main:app","--host","0.0.0.0","--no-access-log"]
+CMD ["python","-m","app.start"]

@@ -21,3 +21,14 @@ def seeded(menu):
         db.execute(text("TRUNCATE calls CASCADE"))
         seed(db, menu)
     return menu.index()
+
+
+@pytest.fixture(autouse=True)
+def mock_only(monkeypatch):
+    from app.core.config import get_settings
+
+    s = get_settings()
+    monkeypatch.setattr(s, "speech_mode", "mock")
+    monkeypatch.setattr(s, "clover_mode", "mock")
+    monkeypatch.setattr(s, "khaya_api_key", None)
+    monkeypatch.setattr(s, "public_url", "https://localhost")

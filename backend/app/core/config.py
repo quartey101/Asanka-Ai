@@ -12,6 +12,7 @@ Values come from (highest priority first):
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -38,15 +39,15 @@ class Settings(BaseSettings):
         description="SQLAlchemy URL, e.g. postgresql://user:pass@localhost:5433/asanka",
     )
 
-    # --- Optional for now: become required before deployment (Phase 6) ----
+    # Provider settings. Missing secrets disable signed requests.
     metrics_token: SecretStr | None = None
     public_url: str = "https://localhost"
     staff_number: str = ""
-    speech_mode: str = "mock"
+    speech_mode: Literal["live", "mock"] = "mock"
     twilio_account_sid: str | None = None
     twilio_auth_token: SecretStr | None = None
     khaya_api_key: SecretStr | None = None
-    clover_mode: str = "mock"
+    clover_mode: Literal["sandbox", "mock"] = "mock"
     clover_order_type: str = ""
     clover_api_key: SecretStr | None = None
     clover_merchant_id: str | None = None

@@ -54,3 +54,19 @@ def test_settings():
     s = Settings(database_url="postgres://user:private@localhost/db")
     assert "private" not in repr(s)
     assert s.database_url.startswith("postgresql+psycopg2:")
+
+
+def test_bootstrap(monkeypatch, tmp_path):
+    import os
+    import pathlib
+    import tempfile
+
+    from app.start import main
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setenv("GOOGLE_ADC_JSON", '{"type":"fixture"}')
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+    monkeypatch.setattr(os, "execvp", lambda *a: None)
+    main()
+    p = pathlib.Path(os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
+    assert p.read_text() == '{"type":"fixture"}' and (p.stat().st_mode & 0o077) == 0

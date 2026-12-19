@@ -15,8 +15,8 @@ Verified means direct evidence for that specific claim. Built means implementati
 | R9 | 500+ interactions | built | labeling | unique held-out count |
 | R10 | FastAPI | verified | app.main | original test_health.py |
 | R11 | PostgreSQL persistence | verified | models | migration and rollback |
-| R12 | 100+ sessions | not started | Locust | measured overlap |
-| R13 | p95 under 300 ms | not started | Locust | latency report |
+| R12 | 100+ sessions | verified | local Locust | docs/LOAD.md, both runs |
+| R13 | p95 under 300 ms | verified | local Locust only | docs/LOAD.md, repeat only. Baseline missed |
 
 ## Audit
 Original health tests passed. Keep pool and config. No original integrations to certify.
@@ -41,3 +41,6 @@ Sandbox adapter, allowlisted menu sync, worker, limited retries and lost-respons
 
 ## Phase 6
 Added authenticated aggregate call and POS metrics and HTML dashboard. Tested access control and data minimization.
+
+## Phase 7
+Hardened containers, tested local Compose, linted CloudFormation and saved both load runs. Reproduction, soak and AWS deployment pending.

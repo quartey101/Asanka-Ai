@@ -138,6 +138,7 @@ Resources:
             - {Name: STAFF_NUMBER, ValueFrom: !Sub '${AppSecret}:STAFF_NUMBER::'}
             - {Name: PUBLIC_URL, ValueFrom: !Sub '${AppSecret}:PUBLIC_URL::'}
             - {Name: KHAYA_API_KEY, ValueFrom: !Sub '${AppSecret}:KHAYA_API_KEY::'}
+            - {Name: GOOGLE_ADC_JSON, ValueFrom: !Sub '${AppSecret}:GOOGLE_ADC_JSON::'}
             - {Name: SPEECH_MODE, ValueFrom: !Sub '${AppSecret}:SPEECH_MODE::'}
             - {Name: CLOVER_MODE, ValueFrom: !Sub '${AppSecret}:CLOVER_MODE::'}
           LogConfiguration:
