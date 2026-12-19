@@ -75,7 +75,7 @@ def test_socket(phone, monkeypatch):
         assert digit == "2"
         return b"audio", True
 
-    monkeypatch.setattr(app.state, "handle", mock, raising=False)
+    monkeypatch.setitem(app.state._state, "handle", mock)
     with socket(phone) as ws:
         start(ws)
         ws.send_json(
@@ -95,3 +95,39 @@ def test_segmentation():
     assert v.feed(b"\x00" * 160) is None
     pcm = v.feed(b"\xff" * 5600)
     assert pcm8(wav(pcm)) == pcm
+
+
+def test_audio_order(phone, monkeypatch):
+    import base64
+
+    from app.models.order import Line, Order
+    from app.services.speech import Mock
+
+    transcript = iter(["two cokes", "done", "yes"])
+    monkeypatch.setattr(Mock, "hear", lambda *args: (next(transcript), 0.9))
+    with socket(phone) as ws:
+        start(ws)
+        seq = 1
+
+        def send(event, **data):
+            nonlocal seq
+            seq += 1
+            ws.send_json(
+                dict(event=event, sequenceNumber=str(seq), streamSid="M", **data)
+            )
+
+        def ack():
+            assert ws.receive_json()["event"] == "media"
+            send("mark", mark=ws.receive_json()["mark"])
+
+        send("dtmf", dtmf={"digit": "1"})
+        ack()
+        for _ in range(3):
+            for fragment in [b"\x00" * 2000, b"\xff" * 5600]:
+                send("media", media={"payload": base64.b64encode(fragment).decode()})
+            ack()
+        assert ws.receive()["type"] == "websocket.close"
+    with SessionLocal() as db:
+        assert db.query(Order).one().total == 420
+        assert db.query(Line).one().quantity == 2
+    assert "Hangup" in signed(phone, "finish").text

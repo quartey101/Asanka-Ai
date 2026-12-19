@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import health, twilio
 from app.core.config import get_settings
+from app.services.conversation import handle
 
 settings = get_settings()
 logging.basicConfig(level=settings.log_level.upper(), format="%(message)s")
@@ -48,3 +49,6 @@ async def observe(
         )
     )
     return response
+
+
+app.state.handle = handle
