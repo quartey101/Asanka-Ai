@@ -25,5 +25,4 @@ def database_is_up(db: Session) -> bool:
         return True
     except SQLAlchemyError as exc:
         logger.error("Database health check failed: %s", exc.__class__.__name__)
-        logger.debug("Health check exception detail", exc_info=exc)
         return False

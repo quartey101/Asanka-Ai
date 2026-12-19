@@ -1,0 +1,5 @@
+{"id":"s1","origin":"synthetic","language":"en","text":"two fried rise","intent":"add","expected":[{"item_id":"F","quantity":2}]}
+{"id":"s2","origin":"synthetic","language":"twi","text":"me pɛ jollof with chicken","intent":"add","expected":[{"item_id":"J","quantity":1,"modifiers":["CH"]}]}
+{"id":"s3","origin":"synthetic","language":"fr","text":"je voudrais deux cokes","intent":"add","expected":[{"item_id":"C","quantity":2}]}
+{"id":"s4","origin":"synthetic","language":"es","text":"quiero una sprite","intent":"add","expected":[{"item_id":"S","quantity":1}]}
+{"id":"s5","origin":"synthetic","language":"en","text":"yes","state":"confirmation","prior":[{"item_id":"C","quantity":1}],"intent":"confirm","expected":[{"item_id":"C","quantity":1}],"final":"completion"}

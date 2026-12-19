@@ -1,0 +1,10 @@
+*
+!app/
+!app/**/*.py
+!migrations/
+!migrations/**/*.py
+!migrations/script.py.mako
+!alembic.ini
+!requirements.txt
+!menu.example.json
+**/__pycache__

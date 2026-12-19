@@ -1,0 +1,11 @@
+{"items":[
+ {"id":"J","name":"Jollof Rice","aliases":["jollof","arroz jollof","riz jollof"],"cents":1200,"tax_bps":500,"required":["protein"],"options":[
+  {"id":"CH","name":"Chicken","category":"protein","cents":200},
+  {"id":"FI","name":"Fish","category":"protein","cents":300},
+  {"id":"LG","name":"Large","category":"size","cents":200},
+  {"id":"SP","name":"Extra spicy","category":"preparation","cents":0}]},
+ {"id":"C","name":"Coke","aliases":["Coca-Cola","Cokes"],"cents":200,"tax_bps":500},
+ {"id":"S","name":"Sprite","cents":200,"tax_bps":500},
+ {"id":"F","name":"Fried Rice","cents":1300,"tax_bps":500},
+ {"id":"T","name":"Grilled Tilapia","cents":1500,"tax_bps":500,"available":false}
+]}

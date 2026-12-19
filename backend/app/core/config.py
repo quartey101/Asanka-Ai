@@ -12,6 +12,7 @@ Values come from (highest priority first):
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,20 +27,28 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
-        extra="ignore",          # .env also holds POSTGRES_* for docker compose
-        case_sensitive=False,    # DATABASE_URL in .env maps to database_url here
+        hide_input_in_errors=True,
+        extra="ignore",  # .env also holds POSTGRES_* for docker compose
+        case_sensitive=False,  # DATABASE_URL in .env maps to database_url here
     )
 
     # --- Required ----------------------------------------------------------
     database_url: str = Field(
         ...,  # no default: the app refuses to start without it
+        repr=False,
         description="SQLAlchemy URL, e.g. postgresql://user:pass@localhost:5433/asanka",
     )
 
-    # --- Optional for now: become required before deployment (Phase 6) ----
+    # Provider settings. Missing secrets disable signed requests.
+    metrics_token: SecretStr | None = None
+    public_url: str = "https://localhost"
+    staff_number: str = ""
+    speech_mode: Literal["live", "mock"] = "mock"
     twilio_account_sid: str | None = None
     twilio_auth_token: SecretStr | None = None
     khaya_api_key: SecretStr | None = None
+    clover_mode: Literal["sandbox", "mock"] = "mock"
+    clover_order_type: str = ""
     clover_api_key: SecretStr | None = None
     clover_merchant_id: str | None = None
 
@@ -60,7 +69,7 @@ class Settings(BaseSettings):
         """
         for prefix in ("postgresql+psycopg2://", "postgresql://", "postgres://"):
             if value.startswith(prefix):
-                return "postgresql+psycopg2://" + value[len(prefix):]
+                return "postgresql+psycopg2://" + value[len(prefix) :]
         raise ValueError("DATABASE_URL must be a postgresql:// URL")
 
     @property
