@@ -4,15 +4,15 @@ Verified means direct evidence for that specific claim. Built means implementati
 
 | ID | Requirement | Status | Module | Evidence or required check |
 |---|---|---|---|---|
-| R1 | voice ordering | not started | voice/dialog | audio workflow |
+| R1 | voice ordering | built | voice/dialog | audio workflow |
 | R2 | phone orders | built | voice | real call |
 | R3 | six languages | built | speech | native review × 6 |
 | R4 | Clover submission | not started | clover | sandbox receipt and kitchen |
 | R5 | Twilio | built | webhook | signed call |
 | R6 | SpeechRecognition | built | speech | Google Cloud audio |
 | R7 | Google Translate | built | translate | live round trip |
-| R8 | 92% intent | not started | evaluation | frozen real report |
-| R9 | 500+ interactions | not started | labeling | unique held-out count |
+| R8 | 92% intent | built | evaluation | frozen real report |
+| R9 | 500+ interactions | built | labeling | unique held-out count |
 | R10 | FastAPI | verified | app.main | original test_health.py |
 | R11 | PostgreSQL persistence | verified | models | migration and rollback |
 | R12 | 100+ sessions | not started | Locust | measured overlap |
@@ -32,3 +32,6 @@ Signed POSTs, one-use stream binding and audio segmentation passed local replay 
 
 ## Phase 3
 Provider contracts, language cues and audio benchmark passed with mocks. Native speech, cost and translation quality unverified.
+
+## Phase 4
+Audio-to-order replay, eight isolated callers, edits and synthetic evaluation passed. No real holdout measurements.
