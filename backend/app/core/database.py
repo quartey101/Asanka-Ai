@@ -26,12 +26,12 @@ settings = get_settings()
 # that slowly exhausts Postgres's connection limit.
 engine = create_engine(
     settings.database_url,
-    pool_pre_ping=True,       # test a pooled connection before handing it out
-    pool_size=5,              # steady-state connections kept open
-    max_overflow=5,           # extra connections allowed under a burst
-    pool_recycle=1800,        # retire connections older than 30 min
+    pool_pre_ping=True,  # test a pooled connection before handing it out
+    pool_size=5,  # steady-state connections kept open
+    max_overflow=5,  # extra connections allowed under a burst
+    pool_recycle=1800,  # retire connections older than 30 min
     connect_args={"connect_timeout": 3},  # seconds to wait for Postgres to answer
-    echo=False,               # set True temporarily to print every SQL statement
+    echo=False,  # set True temporarily to print every SQL statement
 )
 
 # Factory for sessions. autoflush/expire defaults are fine; we commit explicitly.
@@ -42,7 +42,7 @@ class Base(DeclarativeBase):
     """All ORM models inherit from this; it holds the table registry."""
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     """
     Per-request session for FastAPI routes.
 

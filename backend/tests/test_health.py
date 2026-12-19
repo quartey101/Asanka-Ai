@@ -22,7 +22,9 @@ def test_health_reports_up_when_database_answers():
 def test_health_reports_503_when_database_fails():
     """Swap the DB session for one that raises, to simulate Postgres being down."""
     broken_session = MagicMock()
-    broken_session.execute.side_effect = OperationalError("SELECT 1", {}, Exception("connection refused"))
+    broken_session.execute.side_effect = OperationalError(
+        "SELECT 1", {}, Exception("connection refused")
+    )
 
     def override_get_db():
         yield broken_session
@@ -36,3 +38,19 @@ def test_health_reports_503_when_database_fails():
 
     assert resp.status_code == 503
     assert resp.json() == {"status": "degraded", "database": "down"}
+
+
+def test_probes_and_request_ids():
+    client = TestClient(app)
+    a, b = client.get("/live"), client.get("/ready")
+    assert a.json() == {"status": "alive"} and b.status_code == 200
+    assert a.headers["x-request-id"] != b.headers["x-request-id"]
+    assert client.post("/live", content=b"x" * 17000).status_code == 413
+
+
+def test_settings():
+    from app.core.config import Settings
+
+    s = Settings(database_url="postgres://user:private@localhost/db")
+    assert "private" not in repr(s)
+    assert s.database_url.startswith("postgresql+psycopg2:")

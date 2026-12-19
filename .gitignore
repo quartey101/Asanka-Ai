@@ -29,3 +29,10 @@ recordings/
 Thumbs.db
 .idea/
 .vscode/settings.json
+.coverage*
+.ruff_cache/
+private/
+reports/
+*.tfstate*
+.terraform/
+*.tfvars

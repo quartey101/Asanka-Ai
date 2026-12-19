@@ -17,3 +17,4 @@ Highest risks in order: wrong or duplicate ticket (confirmation and quarantine),
 
 ## Local milestones
 - Audited main and defined metrics.
+- Phase 0. Added Compose API, probes, redacted request logs and CI. Local tests passed. Hosted CI pending.

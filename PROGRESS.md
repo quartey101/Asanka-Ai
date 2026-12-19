@@ -20,3 +20,6 @@ Verified means direct evidence for that specific claim. Built means implementati
 
 ## Audit
 Original health tests passed. Keep pool and config. No original integrations to certify.
+
+## Phase 0
+Added Compose API, probes, redacted request logs and CI. Local tests passed. Hosted CI pending.

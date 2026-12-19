@@ -23,3 +23,11 @@ def health(response: Response, db: Session = Depends(get_db)) -> dict:
         "status": "ok" if db_ok else "degraded",
         "database": "up" if db_ok else "down",
     }
+
+
+router.add_api_route("/ready", health, methods=["GET"])
+
+
+@router.get("/live")
+def live() -> dict[str, str]:
+    return {"status": "alive"}
