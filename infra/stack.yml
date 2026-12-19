@@ -1,0 +1,219 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Asanka sandbox in an existing two-AZ VPC with private egress
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  Public:
+    Type: List<AWS::EC2::Subnet::Id>
+  Private:
+    Type: List<AWS::EC2::Subnet::Id>
+  Image:
+    Type: String
+    Description: Private ECR image with amd64 digest
+  Certificate:
+    Type: String
+  AlertTopic:
+    Type: String
+    Description: Existing monitored SNS topic ARN
+  AppSecret:
+    Type: String
+    Description: Secrets Manager ARN for sandbox environment JSON
+  Count:
+    Type: Number
+    Default: 0
+    AllowedValues: [0, 1]
+Resources:
+  Edge:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Public TLS
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  Tasks:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB to API
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref Edge}
+  DatabaseAccess:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: API to PostgreSQL
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref Tasks}
+  DbSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Private data
+      SubnetIds: !Ref Private
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: '20'
+      StorageEncrypted: true
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 7
+      DBName: asanka
+      MasterUsername: dbadmin
+      ManageMasterUserPassword: true
+      DBSubnetGroupName: !Ref DbSubnets
+      VPCSecurityGroups: [!Ref DatabaseAccess]
+  Web:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      SecurityGroups: [!Ref Edge]
+      Subnets: !Ref Public
+  Targets:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      TargetType: ip
+      Protocol: HTTP
+      Port: 8000
+      HealthCheckPath: /ready
+      VpcId: !Ref Vpc
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Web
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      Certificates:
+        - CertificateArn: !Ref Certificate
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref Targets
+  Cluster:
+    Type: AWS::ECS::Cluster
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+  Execution:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy'
+      Policies:
+        - PolicyName: SandboxSecret
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref AppSecret
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Cpu: '512'
+      Memory: '1024'
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      ExecutionRoleArn: !GetAtt Execution.Arn
+      ContainerDefinitions:
+        - Name: api
+          Image: !Ref Image
+          Essential: true
+          PortMappings: [{ContainerPort: 8000}]
+          Environment:
+            - {Name: ENVIRONMENT, Value: production}
+          Secrets:
+            - {Name: DATABASE_URL, ValueFrom: !Sub '${AppSecret}:DATABASE_URL::'}
+            - {Name: METRICS_TOKEN, ValueFrom: !Sub '${AppSecret}:METRICS_TOKEN::'}
+            - {Name: TWILIO_ACCOUNT_SID, ValueFrom: !Sub '${AppSecret}:TWILIO_ACCOUNT_SID::'}
+            - {Name: TWILIO_AUTH_TOKEN, ValueFrom: !Sub '${AppSecret}:TWILIO_AUTH_TOKEN::'}
+            - {Name: STAFF_NUMBER, ValueFrom: !Sub '${AppSecret}:STAFF_NUMBER::'}
+            - {Name: PUBLIC_URL, ValueFrom: !Sub '${AppSecret}:PUBLIC_URL::'}
+            - {Name: KHAYA_API_KEY, ValueFrom: !Sub '${AppSecret}:KHAYA_API_KEY::'}
+            - {Name: SPEECH_MODE, ValueFrom: !Sub '${AppSecret}:SPEECH_MODE::'}
+            - {Name: CLOVER_MODE, ValueFrom: !Sub '${AppSecret}:CLOVER_MODE::'}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: {awslogs-group: !Ref Logs, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: api}
+        - Name: worker
+          Image: !Ref Image
+          Essential: true
+          Command: [python, -m, app.worker, run]
+          Environment:
+            - {Name: ENVIRONMENT, Value: production}
+          Secrets:
+            - {Name: DATABASE_URL, ValueFrom: !Sub '${AppSecret}:DATABASE_URL::'}
+            - {Name: CLOVER_MODE, ValueFrom: !Sub '${AppSecret}:CLOVER_MODE::'}
+            - {Name: CLOVER_API_KEY, ValueFrom: !Sub '${AppSecret}:CLOVER_API_KEY::'}
+            - {Name: CLOVER_MERCHANT_ID, ValueFrom: !Sub '${AppSecret}:CLOVER_MERCHANT_ID::'}
+            - {Name: CLOVER_ORDER_TYPE, ValueFrom: !Sub '${AppSecret}:CLOVER_ORDER_TYPE::'}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: {awslogs-group: !Ref Logs, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: worker}
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: Listener
+    Properties:
+      Cluster: !Ref Cluster
+      DesiredCount: !Ref Count
+      LaunchType: FARGATE
+      TaskDefinition: !Ref Task
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          SecurityGroups: [!Ref Tasks]
+          Subnets: !Ref Private
+      LoadBalancers:
+        - ContainerName: api
+          ContainerPort: 8000
+          TargetGroupArn: !Ref Targets
+  Attention:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref Logs
+      FilterPattern: '"pos_attention"'
+      MetricTransformations:
+        - MetricNamespace: !Ref AWS::StackName
+          MetricName: Review
+          MetricValue: '1'
+  ReviewAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: !Ref AWS::StackName
+      MetricName: Review
+      Statistic: Sum
+      EvaluationPeriods: 1
+      Period: 60
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+  HealthAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/ApplicationELB
+      MetricName: HealthyHostCount
+      Dimensions:
+        - {Name: LoadBalancer, Value: !GetAtt Web.LoadBalancerFullName}
+        - {Name: TargetGroup, Value: !GetAtt Targets.TargetGroupFullName}
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+Outputs:
+  DNS:
+    Value: !GetAtt Web.DNSName
+  DatabaseHost:
+    Value: !GetAtt Database.Endpoint.Address
+  BootstrapSecurityGroup:
+    Value: !Ref Tasks

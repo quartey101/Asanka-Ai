@@ -91,4 +91,6 @@ class Caller(HttpUser):
     def on_stop(self):
         active.discard(self.sid)
         measure()
-        self.client.delete(self.url, name="close")
+        with self.client.delete(self.url, name="close", catch_response=True) as r:
+            if r.status_code != 200 or r.json().get("state") != "closed":
+                r.failure("close")

@@ -2,7 +2,8 @@
 
 from uuid import UUID
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import update
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal, engine
@@ -36,5 +37,13 @@ def turn(sid: UUID, seq: int, text: str) -> dict:
 @app.delete("/calls/{sid}")
 def end(sid: UUID) -> dict:
     with SessionLocal.begin() as db:
-        db.get_one(Call, sid.hex).ended = now()
+        if (
+            db.execute(
+                update(Call)
+                .where(Call.sid == sid.hex, Call.ended.is_(None))
+                .values(ended=now())
+            ).rowcount
+            != 1
+        ):
+            raise HTTPException(409)
     return {"state": "closed"}
