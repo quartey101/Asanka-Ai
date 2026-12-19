@@ -42,10 +42,9 @@ def match(text: str, menu: Catalog, fuzzy: bool = True) -> Dish:
     scores = {
         i: max(ratio(text, norm(s)) for s in [d.name, *d.aliases])
         for i, d in menu.items()
-        if d.available
     }
     ranked = sorted(scores, key=scores.get, reverse=True)
-    if not ranked:
+    if not ranked or not menu[ranked[0]].available:
         raise ValueError("unavailable")
     top = scores[ranked[0]]
     if top < 100 and (not fuzzy or top < 84 or len(text) < 5):

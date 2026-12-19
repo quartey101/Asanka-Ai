@@ -105,3 +105,20 @@ def test_wrong_destination(seeded):
     pos = MockPOS()
     pos.mode = "sandbox"
     assert not dispatch(pos)
+
+
+def test_duplicate_receipt_goes_to_review_without_resubmission(seeded):
+    first = confirmed()
+    pos = MockPOS()
+    pos.create = Mock(return_value="same-receipt")
+    assert dispatch(pos)
+    with SessionLocal.begin() as db:
+        db.add(Call(sid="second", state="taking"))
+    for text in ("sprite", "done", "yes"):
+        advance("second", text, text)
+    assert dispatch(pos) and not dispatch(pos)
+    with SessionLocal() as db:
+        assert db.get(Order, first).status == "accepted"
+        other = db.query(Order).filter_by(sid="second").one()
+        assert other.status == "review" and other.pos_id is None
+    assert pos.create.call_count == 2

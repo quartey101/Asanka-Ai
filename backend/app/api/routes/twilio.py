@@ -184,6 +184,8 @@ async def media(ws: WebSocket, nonce: str) -> None:
                 if mark:
                     continue
                 if event == "dtmf":
+                    # A keypad turn supersedes any incomplete spoken input.
+                    vad = Segmenter()
                     digit = msg["dtmf"]["digit"]
                     pcm = b""
                 elif event == "media":

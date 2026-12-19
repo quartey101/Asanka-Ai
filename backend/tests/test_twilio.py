@@ -164,3 +164,36 @@ def test_low_confidence(phone, monkeypatch):
     with SessionLocal() as db:
         call = db.get(Call, "CA1")
         assert call.state == "correction" and not call.data["cart"]
+
+
+def test_keypad_selection_discards_partial_speech(phone, monkeypatch):
+    import base64
+
+    received = []
+
+    async def handler(sid, key, pcm, digit):
+        received.append((pcm, digit))
+        return b"audio", digit == "0" or bool(pcm)
+
+    monkeypatch.setitem(app.state._state, "handle", handler)
+    with socket(phone) as ws:
+        start(ws)
+
+        def send(seq, event, **data):
+            ws.send_json(
+                dict(event=event, sequenceNumber=str(seq), streamSid="M", **data)
+            )
+
+        def audio(seq, fragment):
+            send(seq, "media", media={"payload": base64.b64encode(fragment).decode()})
+
+        audio(2, b"\x00" * 1600)
+        send(3, "dtmf", dtmf={"digit": "1"})
+        assert ws.receive_json()["event"] == "media"
+        send(4, "mark", mark=ws.receive_json()["mark"])
+        audio(5, b"\xff" * 5600)
+        send(6, "dtmf", dtmf={"digit": "0"})
+        assert ws.receive_json()["event"] == "media"
+        send(7, "mark", mark=ws.receive_json()["mark"])
+        assert ws.receive()["type"] == "websocket.close"
+    assert received == [(b"", "1"), (b"", "0")]

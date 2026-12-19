@@ -64,3 +64,37 @@ def test_intents(menu, utterance, action):
 def test_unclear(menu):
     assert play(menu, "", "", "").state == "handoff"
     assert play(menu, "jollof", "done", "yes").state != "completion"
+
+
+def test_repeated_additions_stay_editable(menu):
+    r = play(menu, "coke", "add coke", "remove one coke", "done")
+    assert r.data["quote"]["total"] == 210
+    r = play(menu, "coke", "sprite", "replace sprite with coke", "change coke to three")
+    assert r.data["cart"] == [{"item_id": "C", "quantity": 3, "modifiers": []}]
+
+
+def test_multiple_modifiers_and_another_dish(menu):
+    r = play(menu, "jollof with chicken and extra spicy and a coke", "done")
+    assert r.state == "confirmation"
+    assert r.data["cart"][0]["modifiers"] == ["CH", "SP"]
+    assert r.data["cart"][1]["item_id"] == "C"
+    assert play(menu, "jollof with fish and chicken").intent == "clarify"
+
+
+def test_different_modifiers_remain_distinct(menu):
+    r = play(menu, "jollof with chicken", "jollof with fish", "remove one jollof")
+    assert r.intent == "clarify"
+    assert len(r.data["cart"]) == 2
+
+
+def test_ambiguous_side_or_option_needs_clarification(menu):
+    menu.index()["S"].aliases.append("extra spicy")
+    r = play(menu, "coke", "jollof with chicken and extra spicy")
+    assert r.intent == "clarify"
+    assert [p["item_id"] for p in r.data["cart"]] == ["C"]
+
+
+def test_empty_menu_hands_off(menu):
+    for dish in menu.items:
+        dish.available = False
+    assert play(menu, "menu").state == "handoff"

@@ -20,7 +20,7 @@ def demo() -> None:
         raise RuntimeError("local mocks only")
     sid = "demo-" + uuid4().hex
     with SessionLocal.begin() as db:
-        if not {"J", "C", "S"} <= catalog(db).keys():
+        if not {"J", "C", "S"} <= {d.id for d in catalog(db).values() if d.available}:
             raise ValueError("Load menu.example.json into the demo DB first")
         db.add(Call(sid=sid, state="language"))
     script = [

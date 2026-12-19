@@ -43,3 +43,33 @@ def test_demo(seeded, capsys):
     demo()
     output = capsys.readouterr().out
     assert "Simulated receipt mock-" in output and "unpaid" in output
+
+
+def test_unavailable_item_blocks_fuzzy_substitution(seeded):
+    with SessionLocal.begin() as db:
+        db.add(Call(sid="sold-out", state="taking"))
+        db.add(
+            Item(
+                id="similar",
+                name="Grilled Tilapias",
+                cents=1500,
+                tax_bps=0,
+                aliases=[],
+                available=True,
+                required=[],
+            )
+        )
+    r = advance("sold-out", "1", "grilled tilapia")
+    assert r.intent == "clarify" and not r.data["cart"]
+    assert advance("sold-out", "2", "grilled tilapias").intent == "add"
+
+
+def test_removed_required_item_isnt_offered_after_reseed(seeded, menu):
+    from app.services.orders import seed
+
+    menu.items = [item for item in menu.items if item.id != "J"]
+    with SessionLocal.begin() as db:
+        seed(db, menu)
+        db.add(Call(sid="refresh", state="taking"))
+    prompt = advance("refresh", "1", "menu").prompt
+    assert "Jollof" not in prompt and "Tilapia" not in prompt and "Coke" in prompt

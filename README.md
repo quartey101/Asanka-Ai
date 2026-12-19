@@ -57,4 +57,4 @@ One API handles signed webhooks and isolated call sessions. SpeechRecognition de
 - [Testing](docs/TESTING.md), [measurement definitions](docs/METRICS.md), [labeling](docs/TESTSET.md) and [load evidence](docs/LOAD.md)
 - [Runbook](docs/RUNBOOK.md), [illustrative cost](docs/COST.md), [roadmap](ROADMAP.md) and [phase log](PROGRESS.md)
 
-Local tests use Python 3.14 and PostgreSQL. The latest local run passed 50 tests with 90% statement coverage of app. The second one-minute local load run reached 110 active carts and 59 ms aggregate p95 with external providers mocked. The initial run missed the close endpoint target. Reproduce both before using performance figures publicly.
+Local tests use Python 3.14 and PostgreSQL. The latest local run passed 59 tests with 90% statement coverage of app. The second one-minute local load run reached 110 active carts and 59 ms aggregate p95 with external providers mocked. The initial run missed the close endpoint target. Reproduce both before using performance figures publicly.

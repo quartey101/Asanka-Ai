@@ -49,3 +49,9 @@ The R8 and R9 built status covers the measurement tools only. No real accuracy o
 
 ## Phase 8
 Documented setup, demonstration, verification gates and final audit. Local suite passed. Live acceptance remains open.
+
+## PR #1 review
+
+- Kept sold-out names in matching so similar available dishes cannot silently replace them. Excluded unavailable items from menu readback. Identical lines now combine for edits, while distinct modifiers stay separate. Added clarification for ambiguous item and modifier names.
+- Cleared partial speech on keypad input. A conflicting Clover receipt now sends the affected order to staff review without retrying the submission or stopping the worker.
+- Added nine regression tests. Local PostgreSQL, Alembic drift check, Ruff and 59 pytest cases passed with 90% application statement coverage. Both original GitHub Actions runs passed. Live verification gates remain open.

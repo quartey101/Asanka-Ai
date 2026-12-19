@@ -47,6 +47,30 @@ def pending(cart: list[Pick], menu: Catalog) -> tuple[int, str] | None:
     return None
 
 
+def split_items(text: str, menu: Catalog, fuzzy: bool) -> list[str]:
+    """Resolve 'and' as another option only for an unambiguous modifier."""
+    clauses = []
+    for group in re.split(r" (?:and add|add|na add) ", text.removeprefix("add ")):
+        parts = group.split(" and ")
+        clause = parts[0]
+        for part in parts[1:]:
+            if " with " in clause:
+                dish = menu[parse(clause, menu, fuzzy).item_id]
+                if any(norm(o.name) == part for o in dish.options):
+                    if any(
+                        part == norm(n)
+                        for d in menu.values()
+                        for n in (d.name, *d.aliases)
+                    ):
+                        raise ValueError("ambiguous option")
+                    clause += " with " + part
+                    continue
+            clauses.append(clause)
+            clause = part
+        clauses.append(clause)
+    return clauses
+
+
 def edit(text: str, cart: list[Pick], menu: Catalog, fuzzy: bool) -> str:
     if text.startswith(("remove ", "delete ", "change ", "replace ", "modify ")):
         verb, body = text.split(" ", 1)
@@ -113,10 +137,25 @@ def edit(text: str, cart: list[Pick], menu: Catalog, fuzzy: bool) -> str:
             [extra] if extra else []
         )
     else:
-        clauses = re.split(r" (?:and add|and|add|na add) ", text.removeprefix("add "))
+        clauses = split_items(text, menu, fuzzy)
     for clause in clauses:
         cart.append(parse(clause, menu, fuzzy))
     return "add"
+
+
+def combine_identical(cart: list[Pick]) -> list[Pick]:
+    # Never combine variants with different preparation instructions.
+    lines: dict[tuple[str, tuple[str, ...]], Pick] = {}
+    for p in cart:
+        key = (p.item_id, tuple(sorted(p.modifiers)))
+        if key in lines:
+            p = Pick(
+                item_id=p.item_id,
+                modifiers=p.modifiers,
+                quantity=lines[key].quantity + p.quantity,
+            )
+        lines[key] = p
+    return list(lines.values())
 
 
 def step(state: str, data: dict, raw: str, menu: Catalog, fuzzy: bool = True) -> Turn:
@@ -182,13 +221,15 @@ def step(state: str, data: dict, raw: str, menu: Catalog, fuzzy: bool = True) ->
                     intent,
                     f"{d.name} is available from {d.cents / 100:.2f} dollars. What would you like?",
                 )
-        if text in ("menu", "what do you have") and menu:
+        if text in ("menu", "what do you have"):
+            available = [d.name for d in menu.values() if d.available]
+            if not available:
+                return Turn("handoff", data, "handoff", "Please hold for staff.")
             return Turn(
                 "taking",
                 clean,
                 "availability",
-                ", ".join(d.name for d in list(menu.values())[:6])
-                + ". What would you like?",
+                ", ".join(available[:6]) + ". What would you like?",
             )
         text = re.sub(
             r"^(?:actually |please |i want |i would like |can i get |me pɛ |je voudrais |quiero )+",
@@ -198,6 +239,7 @@ def step(state: str, data: dict, raw: str, menu: Catalog, fuzzy: bool = True) ->
         intent = edit(text, cart, menu, fuzzy)
         if sum(p.quantity for p in cart) > 40:
             raise ValueError("large order")
+        cart = combine_identical(cart)
         clean = {"cart": [p.model_dump() for p in cart]}
         need = pending(cart, menu)
         if need:

@@ -20,7 +20,7 @@
 
 ## Verification performed
 
-50 pytest cases passed. Coverage.py measured 90% statement coverage of backend/app (1,022 statements, 106 missed). Ruff lint and formatting, Alembic drift check, Compose build and health, scripted mock order and CloudFormation lint passed locally. CI is configured but has not run on GitHub. No AWS stack was created. See [raw load evidence](LOAD.md) and [external checks](VERIFY.md).
+59 pytest cases passed. Coverage.py measured 90% statement coverage of backend/app (1,061 statements, 102 missed). Ruff lint and formatting, Alembic drift check, Compose build and health, scripted mock order and CloudFormation lint passed locally. GitHub Actions passed on the initial PR revision. Check the latest commit for the review fixes. No AWS stack was created. See [raw load evidence](LOAD.md) and [external checks](VERIFY.md).
 
 ## Operational limitations
 

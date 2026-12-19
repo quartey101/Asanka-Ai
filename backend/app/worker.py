@@ -7,6 +7,7 @@ from time import sleep
 
 import httpx
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal
@@ -70,8 +71,18 @@ def dispatch(pos: POS) -> bool:
                 status = "failed"
             else:
                 order.due = now() + timedelta(seconds=2**order.attempts)
+        if status == "accepted":
+            try:
+                # Two workers can receive the same remote ID. Let the unique
+                # constraint arbitrate, then quarantine the conflicting order.
+                with db.begin_nested():
+                    order.pos_id = receipt
+                    db.flush()
+            except IntegrityError as exc:
+                if getattr(exc.orig, "pgcode", None) != "23505":
+                    raise
+                status = "review"
         order.status = status
-        order.pos_id = receipt
         if status in ("review", "failed"):
             alert(key, status)
     return True

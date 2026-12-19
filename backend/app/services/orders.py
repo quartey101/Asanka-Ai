@@ -27,13 +27,20 @@ def catalog(db: Session) -> dict[str, Dish]:
     opts = defaultdict(list)
     for o in db.scalars(select(Modifier).order_by(Modifier.id)):
         opts[o.item_id].append(Option.model_validate(o, from_attributes=True))
+    # Retain unavailable names for disambiguation. Removed SKUs may have
+    # historical order references but no longer have modifier rows.
     return {
         i.id: Dish(
-            **{k: getattr(i, k) for k in Dish.model_fields if k != "options"},
+            id=i.id,
+            name=i.name,
+            aliases=i.aliases,
+            cents=i.cents,
+            tax_bps=i.tax_bps,
+            available=i.available,
+            required=i.required if i.available else [],
             options=opts[i.id],
         )
         for i in items
-        if i.available
     }
 
 
